@@ -935,10 +935,11 @@ a { color: inherit; text-decoration: none; }
 
     <!-- Post-auth Navigation -->
     <nav class="app-nav" id="postAuthNav" style="display:none;">
-      <button type="button" class="nav-tab" data-view="tree">Дерево знаний</button>
-      <button type="button" class="nav-tab" data-view="simulator">Симулятор</button>
-      <button type="button" class="nav-tab" data-view="professions">Профессии</button>
-      <button type="button" class="nav-tab" data-view="profile">Профиль</button>
+      <button type="button" class="nav-tab" data-view="tree" data-role-view="student">Дерево знаний</button>
+      <button type="button" class="nav-tab" data-view="simulator" data-role-view="student">Симулятор</button>
+      <button type="button" class="nav-tab" data-view="professions" data-role-view="student">Профессии</button>
+      <button type="button" class="nav-tab" data-view="profile" data-role-view="student">Профиль</button>
+      <button type="button" class="nav-tab" data-view="teacher" data-role-view="teacher">Кабинет преподавателя</button>
     </nav>
 
     <!-- Right Controls -->
@@ -962,6 +963,23 @@ a { color: inherit; text-decoration: none; }
 </header>
 
 <main class="main-container">
+  <section class="view-section" id="view-teacher">
+    <div style="background:#fff;border:1px solid var(--border);border-radius:22px;padding:24px;box-shadow:var(--shadow);">
+      <div style="display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:20px;">
+        <div><p style="color:var(--brand);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;">Преподаватель</p><h1 style="font-size:28px;font-weight:900;">Кабинет преподавателя</h1><p style="color:var(--muted);">Группы, практические задания и реальные результаты работы студентов.</p></div>
+        <button type="button" class="btn-outline" id="teacherRefreshBtn">↻ Обновить данные</button>
+      </div>
+      <div id="teacherNotice" style="display:none;padding:12px 14px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;margin-bottom:16px;color:#9a3412;"></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:18px;">
+        <div style="border:1px solid var(--border);border-radius:16px;padding:18px;"><h2 style="font-size:17px;margin-bottom:12px;">Создать учебную группу</h2><div class="form-field"><label for="teacherGroupName">Название группы</label><input id="teacherGroupName" placeholder="Например, ПО-21"></div><button class="btn-green btn-sm" id="teacherCreateGroupBtn" type="button">Создать группу</button><div id="teacherGroups" style="margin-top:14px;display:grid;gap:8px;"></div></div>
+        <div style="border:1px solid var(--border);border-radius:16px;padding:18px;"><h2 style="font-size:17px;margin-bottom:8px;">Добавить профессию</h2><p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Создай карточку направления и привяжи 3D-модель. Темы и тренажёры добавим следующим шагом.</p><div class="form-field"><label for="teacherProfessionTitle">Название</label><input id="teacherProfessionTitle" placeholder="Например, Электромеханик"></div><div class="form-field"><label for="teacherProfessionSlug">Код на английском</label><input id="teacherProfessionSlug" placeholder="electromechanic"></div><div class="form-field"><label for="teacherProfessionModel">Ссылка на 3D-модель (.glb/.gltf)</label><input id="teacherProfessionModel" type="url" placeholder="https://…/model.glb"></div><button class="btn-green btn-sm" id="teacherCreateProfessionBtn" type="button">Сохранить направление</button></div>
+      </div>
+      <div style="border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px;"><h2 style="font-size:17px;margin-bottom:10px;">Назначить практику</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;align-items:end;"><div class="form-field"><label for="teacherAssignmentGroup">Группа</label><select id="teacherAssignmentGroup"><option value="">Сначала создайте группу</option></select></div><div class="form-field"><label for="teacherAssignmentTitle">Задание</label><input id="teacherAssignmentTitle" placeholder="Например, диагностика двигателя"></div><div class="form-field"><label for="teacherAssignmentDue">Срок сдачи</label><input id="teacherAssignmentDue" type="date"></div></div><div class="form-field"><label for="teacherAssignmentInstructions">Инструкция</label><textarea id="teacherAssignmentInstructions" rows="2" placeholder="Что студент должен выполнить в симуляторе"></textarea></div><button class="btn-green btn-sm" id="teacherCreateAssignmentBtn" type="button">Назначить группе</button></div>
+      <div style="border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:16px;"><h2 style="font-size:17px;margin-bottom:12px;">Студенты и практические результаты</h2><div id="teacherStudents" style="overflow-x:auto;color:var(--muted);">Загрузка данных…</div></div>
+      <div style="border:1px solid var(--border);border-radius:16px;padding:18px;"><h2 style="font-size:17px;margin-bottom:12px;">Задания групп</h2><div id="teacherAssignments" style="color:var(--muted);">Пока нет заданий.</div></div>
+    </div>
+  </section>
+
   <!-- LANDING VIEW -->
   <section class="view-section active" id="view-landing">
     <div class="hero-card">
@@ -1193,6 +1211,7 @@ a { color: inherit; text-decoration: none; }
         <div id="profileAchievementsGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:12px;"></div>
       </div>
     </div>
+    <div style="background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;margin-top:18px;"><h3 style="font-size:17px;margin-bottom:8px;">Подключиться к группе колледжа</h3><p style="color:var(--muted);font-size:13px;margin-bottom:10px;">Введи код, который дал преподаватель, чтобы видеть учебные задания в платформе.</p><div style="display:flex;gap:8px;max-width:500px;"><input id="studentJoinCode" placeholder="Код группы" style="flex:1;padding:10px 12px;border:1px solid var(--border);border-radius:10px;"><button class="btn-green btn-sm" type="button" id="studentJoinGroupBtn">Подключиться</button></div><div id="studentAssignments" style="margin-top:16px;color:var(--muted);font-size:13px;">Учебные задания появятся после подключения к группе.</div></div>
   </section>
 </main>
 
@@ -1236,6 +1255,10 @@ a { color: inherit; text-decoration: none; }
         <label for="authNameInput">Имя и фамилия</label>
         <input type="text" id="authNameInput" placeholder="Например: Алихан Сериков">
       </div>
+      <div class="form-field" id="authEmailWrap"><label for="authEmailInput">Электронная почта</label><input type="email" id="authEmailInput" autocomplete="email" placeholder="name@example.com"></div>
+      <div class="form-field" id="authPasswordWrap"><label for="authPasswordInput">Пароль (от 10 символов)</label><input type="password" id="authPasswordInput" autocomplete="current-password" minlength="10" placeholder="Не менее 10 символов"></div>
+      <div class="form-field" id="authAccountRoleWrap"><label for="authAccountRole">Тип аккаунта</label><select id="authAccountRole"><option value="student">Студент</option><option value="teacher">Преподаватель</option></select></div>
+      <div class="form-field" id="authTeacherInviteWrap" style="display:none;"><label for="authTeacherInvite">Код приглашения преподавателя</label><input id="authTeacherInvite" type="password" autocomplete="off" placeholder="Получите код у администратора колледжа"></div>
       <div class="form-field">
         <label for="authRoleSelect">Профессия</label>
         <select id="authRoleSelect">
@@ -1254,7 +1277,7 @@ a { color: inherit; text-decoration: none; }
       </div>
       <div style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;">
         <button type="button" class="btn-green" id="authSubmitBtn" style="flex:1;">Продолжить</button>
-        <button type="button" class="btn-outline" id="authQuickDemoBtn">Демо без кода</button>
+          <button type="button" class="btn-outline" id="authQuickDemoBtn">Посмотреть демо</button>
       </div>
     </div>
   </div>
@@ -1634,6 +1657,17 @@ const RARE_PHRASES = {
 
 /* State with safe localStorage */
 const STORAGE_KEY = 'technolab_state_v2';
+let apiAccount = null;
+let serverSession = false;
+let serverSaveTimer = null;
+let teacherGroupsCache = [];
+async function apiRequest(url, options = {}) {
+  const response = await fetch(url, { credentials: 'same-origin', headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }, ...options });
+  if (response.status === 204) return null;
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.error || 'Запрос не выполнен.');
+  return payload;
+}
 function safeLoad() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -1644,6 +1678,12 @@ function safeSave() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
   } catch (e) {}
+  if (serverSession && apiAccount?.role === 'student') {
+    clearTimeout(serverSaveTimer);
+    serverSaveTimer = setTimeout(() => apiRequest('/api/student/state', {
+      method: 'PUT', body: JSON.stringify({ state: appState })
+    }).catch(error => console.warn('Не удалось сохранить прогресс на сервере:', error.message)), 500);
+  }
 }
 
 function buildDefaultProgress() {
@@ -1659,8 +1699,21 @@ function buildDefaultProgress() {
   return res;
 }
 
+function buildFreshProgress() {
+  const res = {};
+  Object.keys(PROFESSIONS_META).forEach(roleKey => {
+    res[roleKey] = {};
+    PROFESSIONS_META[roleKey].branches.forEach(branch => branch.lessons.forEach(lesson => {
+      res[roleKey][lesson.id] = { status: 'todo', attempts: 0, errors: 0, timeSec: 0 };
+    }));
+  });
+  return res;
+}
+
 const defaultState = {
   loggedIn: false,
+  accountRole: 'student',
+  demoMode: false,
   name: 'Алихан Сериков',
   role: 'mechanic',
   goal: 'Освоить профессию на 100% и пройти все симуляторы',
@@ -1683,6 +1736,7 @@ const defaultState = {
 };
 
 let appState = Object.assign({}, defaultState, safeLoad() || {});
+if (!appState.accountRole) appState.accountRole = 'student';
 if (!appState.progress) appState.progress = buildDefaultProgress();
 let pendingRedirect = null;
 let authMode = 'register';
@@ -1742,11 +1796,21 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('.dropdown-wrap')) closeAllDropdowns();
 });
 
+document.getElementById('authAccountRole').addEventListener('change', e => {
+  document.getElementById('authTeacherInviteWrap').style.display = e.target.value === 'teacher' && authMode === 'register' ? 'flex' : 'none';
+});
+
 function openAuthModal(mode) {
   authMode = mode;
   const modal = document.getElementById('authModal');
   document.getElementById('authModalTitle').textContent = mode === 'login' ? 'Вход в TechnoLab' : 'Регистрация в TechnoLab';
   document.getElementById('authGoalWrap').style.display = mode === 'login' ? 'none' : 'flex';
+  document.getElementById('authNameInput').parentElement.style.display = mode === 'login' ? 'none' : 'flex';
+  document.getElementById('authAccountRoleWrap').style.display = mode === 'login' ? 'none' : 'flex';
+  document.getElementById('authTeacherInviteWrap').style.display = mode === 'register' && document.getElementById('authAccountRole').value === 'teacher' ? 'flex' : 'none';
+  document.getElementById('authPasswordInput').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  document.getElementById('authQuickDemoBtn').style.display = mode === 'login' ? 'none' : 'inline-flex';
+  document.getElementById('authSubmitBtn').textContent = mode === 'login' ? 'Войти' : 'Создать аккаунт';
   const hint = document.getElementById('authRedirectHint');
   if (pendingRedirect) {
     const profName = PROFESSIONS_META[pendingRedirect.role]?.title || '';
@@ -1759,7 +1823,66 @@ function openAuthModal(mode) {
   modal.classList.add('open');
 }
 
-function completeAuth(isDemo) {
+async function completeAuth(isDemo) {
+  if (!isDemo) {
+    const email = document.getElementById('authEmailInput').value.trim();
+    const password = document.getElementById('authPasswordInput').value;
+    try {
+      let result;
+      if (authMode === 'login') {
+        result = await apiRequest('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+      } else {
+        result = await apiRequest('/api/auth/register', { method: 'POST', body: JSON.stringify({
+          fullName: document.getElementById('authNameInput').value.trim(), email, password,
+          role: document.getElementById('authAccountRole').value,
+          inviteCode: document.getElementById('authTeacherInvite').value
+        }) });
+      }
+      apiAccount = result.user;
+      serverSession = true;
+      appState.loggedIn = true;
+      appState.demoMode = false;
+      appState.accountRole = apiAccount.role;
+      appState.name = apiAccount.name;
+      if (apiAccount.role === 'teacher') {
+        document.getElementById('authModal').classList.remove('open');
+        renderAll();
+        switchView('teacher');
+        showToast(`Добро пожаловать, ${appState.name}!`);
+        return;
+      }
+      const saved = await apiRequest('/api/student/state');
+      if (saved.state && Object.keys(saved.state).length) {
+        appState = Object.assign({}, appState, saved.state, { loggedIn: true, accountRole: 'student', name: apiAccount.name, demoMode: false });
+        if (!appState.progress) appState.progress = buildDefaultProgress();
+      } else {
+        appState.xp = 0;
+        appState.streak = 0;
+        appState.achievements = [];
+        appState.progress = buildFreshProgress();
+        appState.simulatorRuns = 0;
+      }
+      const nameVal = appState.name;
+      const roleVal = pendingRedirect?.role || document.getElementById('authRoleSelect').value || 'mechanic';
+      appState.role = roleVal;
+      appState.simProf = roleVal;
+      appState.selectedSimId = SIMULATORS_DATA[roleVal][0].id;
+      if (authMode === 'register') appState.goal = document.getElementById('authGoalInput').value.trim() || appState.goal;
+      let targetView = pendingRedirect?.view || 'tree';
+      if (pendingRedirect?.branch) appState.selectedBranchIdx = pendingRedirect.branch;
+      if (pendingRedirect?.simId) appState.selectedSimId = pendingRedirect.simId;
+      pendingRedirect = null;
+      document.getElementById('authModal').classList.remove('open');
+      safeSave();
+      renderAll();
+      switchView(targetView);
+      showToast(`Добро пожаловать, ${nameVal}!`);
+      return;
+    } catch (error) {
+      showToast(error.message);
+      return;
+    }
+  }
   const nameVal = document.getElementById('authNameInput').value.trim() || 'Алихан Сериков';
   const roleVal = document.getElementById('authRoleSelect').value || 'mechanic';
   const goalVal = document.getElementById('authGoalInput').value.trim() || appState.goal;
@@ -1771,6 +1894,9 @@ function completeAuth(isDemo) {
   }
 
   appState.loggedIn = true;
+  appState.demoMode = true;
+  appState.accountRole = 'student';
+  serverSession = false;
   appState.name = nameVal;
   appState.role = pendingRedirect ? pendingRedirect.role : roleVal;
   if (authMode === 'register') appState.goal = goalVal;
@@ -1796,6 +1922,8 @@ function switchView(view) {
     openAuthModal('register');
     return;
   }
+  if (appState.accountRole === 'teacher' && view !== 'teacher') view = 'teacher';
+  if (appState.accountRole === 'student' && view === 'teacher') view = 'tree';
   appState.activeView = view;
   document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
   const target = document.getElementById('view-' + view);
@@ -1808,6 +1936,7 @@ function switchView(view) {
   if (view === 'simulator') renderSimulatorView();
   if (view === 'professions') renderProfessionsView();
   if (view === 'profile') renderProfileView();
+  if (view === 'teacher') renderTeacherView();
 }
 
 function renderHeader() {
@@ -1824,7 +1953,11 @@ function renderHeader() {
     postNav.style.display = 'flex';
     postBadges.style.display = 'flex';
     wordmark.classList.remove('pre-auth');
-    fab.style.display = 'flex';
+    fab.style.display = appState.accountRole === 'teacher' ? 'none' : 'flex';
+    document.querySelectorAll('[data-role-view="student"]').forEach(button => button.style.display = appState.accountRole === 'teacher' ? 'none' : 'inline-flex');
+    document.querySelectorAll('[data-role-view="teacher"]').forEach(button => button.style.display = appState.accountRole === 'teacher' ? 'inline-flex' : 'none');
+    document.getElementById('streakBadge').style.display = appState.accountRole === 'teacher' ? 'none' : 'flex';
+    document.getElementById('xpBadge').style.display = appState.accountRole === 'teacher' ? 'none' : 'flex';
     document.getElementById('streakCountText').textContent = `${appState.streak} дн.`;
     document.getElementById('xpCountText').textContent = `${appState.xp} XP`;
   } else {
@@ -1833,6 +1966,7 @@ function renderHeader() {
     postNav.style.display = 'none';
     postBadges.style.display = 'none';
     wordmark.classList.add('pre-auth');
+    document.querySelectorAll('[data-role-view]').forEach(button => button.style.display = 'inline-flex');
     fab.style.display = 'none';
     document.getElementById('helperPanel').classList.remove('open');
   }
@@ -2323,6 +2457,7 @@ function renderProfileView() {
   document.getElementById('profileXpVal').textContent = `${appState.xp} XP`;
   document.getElementById('profileGoalInput').value = appState.goal;
   document.getElementById('rareAnimToggle').checked = !!appState.rareAnimations;
+  if (serverSession && apiAccount?.role === 'student') loadStudentAssignments();
 
   const achList = [
     { id: 'first_step', title: 'Первый шаг', desc: 'Регистрация и выбор цели в TechnoLab', ok: true },
@@ -2450,9 +2585,119 @@ function playRareAnimation(force) {
 function renderAll() {
   renderHeader();
   if (appState.loggedIn) {
-    renderHelper();
+    if (appState.accountRole === 'teacher') renderTeacherView();
+    else renderHelper();
   }
 }
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function renderTeacherView() {
+  if (!serverSession || apiAccount?.role !== 'teacher') {
+    document.getElementById('teacherNotice').style.display = 'block';
+    document.getElementById('teacherNotice').textContent = 'Кабинет преподавателя доступен после входа в аккаунт преподавателя.';
+    return;
+  }
+  const notice = document.getElementById('teacherNotice');
+  notice.style.display = 'none';
+  try {
+    const data = await apiRequest('/api/teacher/dashboard');
+    teacherGroupsCache = data.groups || [];
+    document.getElementById('teacherGroups').innerHTML = teacherGroupsCache.length ? teacherGroupsCache.map(group => `
+      <div style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;"><strong>${escapeHtml(group.title)}</strong><div style="font-size:12px;color:var(--muted);">${escapeHtml(group.profession || 'Направление не выбрано')} · ${group.student_count} студентов</div><div style="font-size:12px;margin-top:4px;">Код для студентов: <strong>${escapeHtml(group.join_code)}</strong></div></div>
+    `).join('') : '<p style="font-size:13px;color:var(--muted);">Создай группу, затем передай студентам код подключения.</p>';
+    const groupSelect = document.getElementById('teacherAssignmentGroup');
+    groupSelect.innerHTML = teacherGroupsCache.length ? teacherGroupsCache.map(g => `<option value="${escapeHtml(g.id)}">${escapeHtml(g.title)}</option>`).join('') : '<option value="">Сначала создайте группу</option>';
+    document.getElementById('teacherStudents').innerHTML = data.students?.length ? `<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border);">Студент</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border);">Группа</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border);">Профессия</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border);">Темы</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border);">Практики</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border);">XP</th></tr></thead><tbody>${data.students.map(s => `<tr><td style="padding:8px;border-bottom:1px solid var(--border);">${escapeHtml(s.full_name)}<br><span style="color:var(--muted);">${escapeHtml(s.email)}</span></td><td style="padding:8px;border-bottom:1px solid var(--border);">${escapeHtml(s.group_title)}</td><td style="padding:8px;border-bottom:1px solid var(--border);">${escapeHtml(s.profession || '—')}</td><td style="padding:8px;border-bottom:1px solid var(--border);">${s.modules_touched || 0}</td><td style="padding:8px;border-bottom:1px solid var(--border);">${s.simulator_runs || 0}</td><td style="padding:8px;border-bottom:1px solid var(--border);">${s.xp || 0}</td></tr>`).join('')}</tbody></table>` : '<p>Студенты появятся после подключения к группе.</p>';
+    document.getElementById('teacherAssignments').innerHTML = data.assignments?.length ? data.assignments.map(a => `<div style="padding:9px 0;border-bottom:1px solid var(--border);"><strong>${escapeHtml(a.title)}</strong> · ${escapeHtml(a.group_title)} · ${a.student_count} студентов${a.due_at ? ` · до ${new Date(a.due_at).toLocaleDateString('ru-RU')}` : ''}</div>`).join('') : 'Пока нет заданий.';
+  } catch (error) {
+    notice.style.display = 'block';
+    notice.textContent = error.message;
+  }
+}
+
+async function restoreServerSession() {
+  try {
+    const { user } = await apiRequest('/api/auth/me');
+    if (!user) {
+      if (appState.demoMode) { renderAll(); switchView('tree'); }
+      else { appState.loggedIn = false; renderAll(); switchView('landing'); }
+      return;
+    }
+    apiAccount = user;
+    serverSession = true;
+    appState.loggedIn = true;
+    appState.demoMode = false;
+    appState.accountRole = user.role;
+    appState.name = user.name;
+    if (user.role === 'student') {
+      const { state } = await apiRequest('/api/student/state');
+      if (state && Object.keys(state).length) appState = Object.assign({}, appState, state, { loggedIn: true, accountRole: 'student', name: user.name });
+    }
+    renderAll();
+    switchView(user.role === 'teacher' ? 'teacher' : (appState.activeView === 'landing' ? 'tree' : appState.activeView));
+  } catch (error) {
+    appState.loggedIn = !!appState.demoMode;
+    renderAll();
+    switchView(appState.demoMode ? 'tree' : 'landing');
+  }
+}
+
+async function loadStudentAssignments() {
+  try {
+    const { assignments } = await apiRequest('/api/student/assignments');
+    const target = document.getElementById('studentAssignments');
+    target.innerHTML = assignments.length ? `<h4 style="color:var(--ink);margin-bottom:8px;">Задания преподавателя</h4>${assignments.map(a => `<div style="padding:10px 0;border-top:1px solid var(--border);"><strong>${escapeHtml(a.title)}</strong> · ${escapeHtml(a.group_title)}${a.due_at ? ` · срок ${new Date(a.due_at).toLocaleDateString('ru-RU')}` : ''}<div>${escapeHtml(a.instructions || '')}</div></div>`).join('')}` : 'Пока нет назначенных заданий.';
+  } catch (error) { document.getElementById('studentAssignments').textContent = error.message; }
+}
+
+document.getElementById('teacherCreateGroupBtn').addEventListener('click', async () => {
+  try {
+    const title = document.getElementById('teacherGroupName').value.trim();
+    await apiRequest('/api/teacher/groups', { method: 'POST', body: JSON.stringify({ title }) });
+    document.getElementById('teacherGroupName').value = '';
+    await renderTeacherView();
+    showToast('Группа создана. Передай студентам её код подключения.');
+  } catch (error) { showToast(error.message); }
+});
+document.getElementById('teacherCreateProfessionBtn').addEventListener('click', async () => {
+  try {
+    const title = document.getElementById('teacherProfessionTitle').value.trim();
+    const slug = document.getElementById('teacherProfessionSlug').value.trim().toLowerCase();
+    const modelUrl = document.getElementById('teacherProfessionModel').value.trim() || null;
+    await apiRequest('/api/professions', { method: 'POST', body: JSON.stringify({ title, slug, modelUrl, summary: 'Учебное направление колледжа' }) });
+    document.getElementById('teacherProfessionTitle').value = '';
+    document.getElementById('teacherProfessionSlug').value = '';
+    document.getElementById('teacherProfessionModel').value = '';
+    showToast('Профессия сохранена в каталоге.');
+  } catch (error) { showToast(error.message); }
+});
+document.getElementById('teacherCreateAssignmentBtn').addEventListener('click', async () => {
+  try {
+    const groupId = document.getElementById('teacherAssignmentGroup').value;
+    const title = document.getElementById('teacherAssignmentTitle').value.trim();
+    const instructions = document.getElementById('teacherAssignmentInstructions').value.trim();
+    const dueDate = document.getElementById('teacherAssignmentDue').value;
+    await apiRequest('/api/teacher/assignments', { method: 'POST', body: JSON.stringify({ groupId, title, instructions, dueAt: dueDate || null }) });
+    document.getElementById('teacherAssignmentTitle').value = '';
+    document.getElementById('teacherAssignmentInstructions').value = '';
+    await renderTeacherView();
+    showToast('Практика назначена группе.');
+  } catch (error) { showToast(error.message); }
+});
+document.getElementById('teacherRefreshBtn').addEventListener('click', renderTeacherView);
+document.getElementById('studentJoinGroupBtn').addEventListener('click', async () => {
+  if (!serverSession) return showToast('Подключение к группе доступно после входа в аккаунт студента.');
+  try {
+    const joinCode = document.getElementById('studentJoinCode').value.trim();
+    await apiRequest('/api/student/groups/join', { method: 'POST', body: JSON.stringify({ joinCode }) });
+    document.getElementById('studentJoinCode').value = '';
+    await loadStudentAssignments();
+    showToast('Ты подключился к группе преподавателя.');
+  } catch (error) { showToast(error.message); }
+});
 
 /* Wire Events */
 document.getElementById('brandLogoBtn').addEventListener('click', () => {
@@ -2473,8 +2718,12 @@ document.getElementById('closeAuthModalBtn').addEventListener('click', () => doc
 document.getElementById('authSubmitBtn').addEventListener('click', () => completeAuth(false));
 document.getElementById('authQuickDemoBtn').addEventListener('click', () => completeAuth(true));
 
-document.getElementById('logoutBtn').addEventListener('click', () => {
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  if (serverSession) { try { await apiRequest('/api/auth/logout', { method: 'POST' }); } catch (error) { console.warn(error); } }
+  serverSession = false;
+  apiAccount = null;
   appState.loggedIn = false;
+  appState.demoMode = false;
   safeSave();
   renderAll();
   switchView('landing');
@@ -2530,6 +2779,7 @@ document.querySelectorAll('#simProfTabs button').forEach(b => {
 
 document.getElementById('simCompletePracticeBtn').addEventListener('click', () => {
   appState.xp += 60;
+  appState.simulatorRuns = (appState.simulatorRuns || 0) + 1;
   if (!appState.achievements.includes('sim_pro')) appState.achievements.push('sim_pro');
   appState.leafHistory.unshift({ title: document.getElementById('simEmbedTitle').textContent, status: 'passed', time: 'Только что' });
   renderHeader();
@@ -2576,12 +2826,10 @@ document.getElementById('closeHelperBtn').addEventListener('click', () => {
 
 window.addEventListener('DOMContentLoaded', () => {
   initStaticImages();
+  appState.loggedIn = !!appState.demoMode;
   renderAll();
-  if (appState.loggedIn) {
-    switchView(appState.activeView && appState.activeView !== 'landing' ? appState.activeView : 'tree');
-  } else {
-    switchView('landing');
-  }
+  switchView(appState.demoMode ? 'tree' : 'landing');
+  restoreServerSession();
   rareTimer = setInterval(() => playRareAnimation(false), 450000);
 });
 </script>
